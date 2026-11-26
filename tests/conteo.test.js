@@ -158,3 +158,14 @@ test('a la medianoche de Argentina arranca un conteo nuevo', async () => {
   assert.equal(await page.inputValue('#nombre'), 'Diego'); // el nombre sí se recuerda
   await context.close();
 });
+
+test('si el backend devuelve un error al pedir la lista, usa la última lista buena', async () => {
+  const { page, context } = await abrir();
+  // Primera carga buena (ya quedó guardada). Ahora el backend contesta mal.
+  await page.unroute('https://script.google.com/**');
+  await page.route('https://script.google.com/**', (route) => route.fulfill({ json: { ok: false, error: 'cuota excedida' } }));
+  await page.reload();
+  await page.waitForSelector('input.cant[data-id="a1"]');
+  assert.match(await mensaje(page), /último listado guardado/);
+  await context.close();
+});

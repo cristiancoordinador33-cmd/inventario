@@ -131,7 +131,7 @@ function render() {
   var tl = ['abiertos', 'Facturas', 'NC', 'Otros', 'resueltos'];
   $('chT').innerHTML = tl.map(function (t) { return '<button data-t="' + t + '" class="' + (t === fT ? 'on' : '') + '">' + t + '</button>'; }).join('');
   var vl = ['Todos'].concat(D.vendedores);
-  $('chV').innerHTML = vl.map(function (t) { return '<button data-v="' + t + '" class="' + (t === fV ? 'on' : '') + '">' + t + '</button>'; }).join('');
+  $('chV').innerHTML = vl.map(function (t) { return '<button data-v="' + esc(t) + '" class="' + (t === fV ? 'on' : '') + '">' + esc(t) + '</button>'; }).join('');
   var arr = D.items.filter(function (i) {
     var res = i.estado === 'Resuelto';
     if (fT === 'resueltos') { if (!res) return false; } else if (res) return false;
@@ -178,6 +178,7 @@ $('send').onclick = function () {
   var rz = $('rz').value.trim(); if (!cli && rz) cli = rz;
   if (!cli) { m.innerHTML = '<div class="msg er">Falta el nombre de fantasía o la razón social.</div>'; return; }
   $('send').disabled = true; $('send').textContent = 'Guardando...';
+  tipo = $('tsel').value;
   post({ accion: 'pend_nuevo', vend: p, tipo: tipo, cli: cli, rz: rz, comp: $('comp').value, imp: $('imp').value, det: $('det').value }).then(function (j) {
     if (!j.ok) throw new Error(j.error || 'error');
     m.innerHTML = '<div class="msg ok">Guardado. Ya le avisamos al equipo por mail.</div>';

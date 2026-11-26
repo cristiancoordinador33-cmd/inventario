@@ -64,7 +64,7 @@ var LS = 'inv_alsina_v1';
 
 function guardarLocal() { try { localStorage.setItem(LS, JSON.stringify({ nombre: estado.nombre, cant: estado.cant, nuevos: estado.nuevos, modo: estado.modo, grupo: estado.grupo, aleatorios: estado.aleatorios, dia: hoy() })); } catch (e) {} }
 function leerLocal() { try { var s = JSON.parse(localStorage.getItem(LS) || 'null'); if (!s) return; estado.nombre = s.nombre || ''; if (s.dia === hoy()) { estado.cant = s.cant || {}; estado.nuevos = s.nuevos || []; estado.modo = s.modo || 'semana'; estado.grupo = s.grupo; estado.aleatorios = s.aleatorios || []; } } catch (e) {} }
-function hoy() { return new Date().toISOString().slice(0, 10); }
+function hoy() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); } // fecha local (no UTC): si no, a las 21 h de Argentina se borraba el conteo
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function aviso(t, tipo) { var m = $('msg'); m.className = 'msg ' + (tipo || ''); m.textContent = t; m.style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(function () { m.style.display = 'none'; }, 4500); }
@@ -150,7 +150,7 @@ function enlazar() {
   $('agregar').onclick = function () { estado.nuevos.push({ p: '', u: 'kg', q: '' }); guardarLocal(); dibujar(); };
 }
 
-function num(v) { var n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; }
+function num(v) { var s = String(v).trim(); if (!/^\d+([.,]\d+)?$/.test(s)) return null; return parseFloat(s.replace(',', '.')); } // solo números como 12 / 12,5 / 12.5
 function armar() {
   var items = [], d = estado.data;
   d.productos.forEach(function (p) { var q = estado.cant[p.id]; if (q !== undefined && String(q).trim() !== '') items.push({ f: p.f, p: p.p, u: p.u, q: String(q).trim() }); });
@@ -164,6 +164,7 @@ $('enviar').onclick = function () {
   if (!estado.nombre.trim()) { aviso('Poné tu nombre arriba', 'mal'); return; }
   if (!a.items.length && !a.nuevos.length) { aviso('Cargá al menos una cantidad', 'mal'); return; }
   for (var i = 0; i < a.items.length; i++) if (num(a.items[i].q) === null) { aviso('Revisá la cantidad de ' + a.items[i].p, 'mal'); return; }
+  for (var k = 0; k < a.nuevos.length; k++) if (num(a.nuevos[k].q) === null) { aviso('Revisá la cantidad de ' + a.nuevos[k].p, 'mal'); return; }
   var grupoTxt = estado.modo === 'semana' ? 'Semana ' + estado.grupo + ' - ' + estado.data.grupos[estado.grupo - 1] : (estado.modo === 'aleatorio' ? 'Aleatorio' : 'Todos');
   var payload = { nombre: estado.nombre.trim(), modo: estado.modo, grupo: grupoTxt, items: a.items, nuevos: a.nuevos };
   var b = $('enviar'); b.disabled = true; b.textContent = 'Enviando…';

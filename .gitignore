@@ -8,3 +8,4 @@
 
 # Ruflo local memory DB
 .swarm/
+node_modules/
